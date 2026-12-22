@@ -1,0 +1,100 @@
+
+1: Setup virtual env, install django, djangorestframework, djangorestframework_simplejwt
+2: sartupp app if needed
+3: add app, rest_framework, rest_framework_simplejwt in the Installed_Apps
+4: Add:   REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASS': ('rest_framework_simplejwt.authentication.JWTAuthentication',)
+}
+5: Optinal add default
+# Optional: Customize token lifetimes and behavior
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=15),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
+    'ROTATE_REFRESH_TOKENS': True,
+    'BLACKLIST_AFTER_ROTATION': True,
+    'AUTH_HEADER_TYPES': ('Bearer',),
+}
+
+6: Configure (main) urls.py
+# config/urls.py
+from django.contrib import admin
+from django.urls import path
+from rest_framework_simplejwt.views import (
+    TokenObtainPairView,
+    TokenRefreshView,
+)
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    # Login endpoint (returns access & refresh tokens)
+    path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
+    # Refresh endpoint (takes refresh token, returns new access token)
+    path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+]
+
+
+7: If you want to create a custom User Create it.
+
+#Making email primary for authentication instead of username
+if using AbstractUser, inside apps model.py,
+import uuid
+from django.db import models
+from django.contrib.auth.models import AbstractUser
+
+
+class User(AbstractUser):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    email = models.EmailField(unique=True)
+    
+    USERNAME_FIELD = 'email'
+    REQUIRED_FIELDS = ['username']   
+    # We have to add username because username is still prompted by createsuperuser (since username is still on AbstractUser)
+    # But it will not ask username it will only ask email and password
+    
+    def __str__(self):
+        return self.email
+
+If using AbstractBaseUser,
+configure your manager.py and add class CustomUserManager(BaseUserManager), which has
+    def create_user(self, email, password=None, **extra_fields),  and def create_superuser(self, email, password=None, **extra_fields)
+    if using email as primary.
+
+Then in the models.py create 
+class User(AbstractBaseUser, PermissionsMixin):
+    email = models.EmailField(unique=True)
+    full_name = models.CharField(max_length=150)
+    is_active = models.BooleanField(default=True)
+    is_staff = models.BooleanField(default=False)
+
+    objects = CustomUserManager()
+
+    USERNAME_FIELD = 'email'  # Tells Django & SimpleJWT to use email for login
+    REQUIRED_FIELDS = ['full_name']  # Prompted when running createsuperuser
+
+    def __str__(self):
+        return self.email
+
+8: Then if used any AbstractUser or AbstractBaseUser add
+
+# config/settings.py
+AUTH_USER_MODEL = 'accounts.User'  # format: 'app_name.ModelName'
+
+#User is the model name
+
+9. If used UUIDField instead of default IntegerField for id then, add
+
+# config/settings.py
+SIMPLE_JWT = {
+    'USER_ID_FIELD': 'id',       # Change to 'uuid' if you named your field uuid instead of id
+    'USER_ID_CLAIM': 'user_id',  # The key name inside the decoded JWT payload
+    # ... your other SIMPLE_JWT settings (lifetimes, rotation, etc.) ...
+}
+
+
+10. Register your Django Admin (inside app folder)
+
+from django.contrib import admin
+from django.contrib.auth.admin import UserAdmin
+from .models import User
+
+admin.site.register(User, UserAdmin)
