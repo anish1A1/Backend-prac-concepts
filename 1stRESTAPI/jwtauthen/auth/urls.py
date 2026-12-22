@@ -1,5 +1,0 @@
-
-
-url_pattern = [
-    path('', )
-]

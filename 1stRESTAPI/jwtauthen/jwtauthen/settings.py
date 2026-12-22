@@ -40,7 +40,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'rest_framework_simplejwt',
-    'auth',
+    'authentication',
 ]
 
 REST_FRAMEWORK = {
@@ -147,5 +147,5 @@ SIMPLE_JWT = {
     'AUTH_HEADER_TYPES': ('Bearer', ),
 }
 
-AUTH_USER_MODEL = 'auth.User'
+AUTH_USER_MODEL = 'authentication.User'
 # it is in auth/model(User)

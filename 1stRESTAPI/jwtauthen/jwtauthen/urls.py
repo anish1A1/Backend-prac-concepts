@@ -20,7 +20,7 @@ from rest_framework_simplejwt.views import (TokenObtainPairView, TokenRefreshVie
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/', include('auth.urls')),
+    path('api/', include('authentication.urls')),
     
     # Login Endpoint (returns access and refresh token)
     path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
