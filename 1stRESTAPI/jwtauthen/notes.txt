@@ -98,3 +98,18 @@ from django.contrib.auth.admin import UserAdmin
 from .models import User
 
 admin.site.register(User, UserAdmin)
+
+
+11. Make migrations and migrate
+
+12. create a view 
+from django.contrib.auth import get_user_model
+
+#use get_user_model instead of inheriting from models.User because we use abstractUser and
+# get_user_model  is Django way of using User model
+
+
+
+
+
+# I used BaseUserManager and used it, so i do not need to add username only email and password

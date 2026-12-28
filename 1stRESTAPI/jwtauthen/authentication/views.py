@@ -2,8 +2,10 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny,IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework.generics import CreateAPIView
+from django.contrib.auth import get_user_model
 
-
+User = get_user_model()
 class HomeView(APIView):
     permission_classes = [AllowAny]
     
@@ -26,4 +28,7 @@ class HomeView(APIView):
             "user" : str(request.user),
             "data" : request.data
         }, status=status.HTTP_201_CREATED,)
-        
+
+
+class RegisterView(CreateAPIView):
+    queryset = User.objects.all()
