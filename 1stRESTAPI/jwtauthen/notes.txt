@@ -51,6 +51,8 @@ class User(AbstractUser):
     # We have to add username because username is still prompted by createsuperuser (since username is still on AbstractUser)
     # But it will not ask username it will only ask email and password
     
+    objects = CustomUserManager()
+    
     def __str__(self):
         return self.email
 

@@ -32,15 +32,16 @@ class CustomUserManager(BaseUserManager):
 class User(AbstractUser):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     email = models.EmailField(unique=True)
+    username=None
     
     USERNAME_FIELD = 'email'
-    username=None
     REQUIRED_FIELDS=[]
-    
     
     #REQUIRED_FIELDS = ['username']  #if you want to add username too but email primary   
     # We have to add username because username is still prompted by createsuperuser (since username is still on AbstractUser)
     # But it will not ask username it will only ask email and password
+    
+    objects = CustomUserManager()
     
     def __str__(self):
         return self.email
